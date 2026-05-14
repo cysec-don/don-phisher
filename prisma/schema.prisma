@@ -1,0 +1,484 @@
+// Don Phisher - Enterprise Security Awareness & Ethical Phishing Simulation Platform
+// Created by: Cysec Don
+// Database Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// CORE AUTH & USER MANAGEMENT
+// ============================================
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  domain      String?
+  logoUrl     String?
+  branding    String?  // JSON string for branding config
+  plan        String   @default("community") // community, enterprise
+  status      String   @default("active") // active, suspended, deleted
+  settings    String?  // JSON string for org settings
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  users       User[]
+  campaigns   Campaign[]
+  templates   Template[]
+  apiKeys     ApiKey[]
+  webhooks    Webhook[]
+  integrations Integration[]
+  auditLogs   AuditLog[]
+  complianceEvents ComplianceEvent[]
+  reports     Report[]
+
+  @@index([slug])
+  @@index([status])
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String?
+  avatarUrl      String?
+  passwordHash   String?
+  status         String   @default("active") // active, suspended, locked
+  mfaEnabled     Boolean  @default(false)
+  mfaSecret      String?
+  lastLoginAt    DateTime?
+  lastLoginIp    String?
+  loginAttempts  Int      @default(0)
+  lockedUntil    DateTime?
+  timezone       String   @default("UTC")
+  locale         String   @default("en")
+  department     String?
+  jobTitle       String?
+  riskScore      Float    @default(0)
+  trainingLevel  String   @default("beginner") // beginner, intermediate, advanced
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  roles          UserRole[]
+  sessions       Session[]
+  auditLogs      AuditLog[]
+  campaignTargets CampaignTarget[]
+  quizResults    QuizResult[]
+  awarenessEvents AwarenessEvent[]
+  notifications  Notification[]
+
+  @@index([email])
+  @@index([organizationId])
+  @@index([status])
+  @@index([riskScore])
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  permissions String   // JSON array of permission strings
+  isSystem    Boolean  @default(false) // system roles cannot be deleted
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       UserRole[]
+}
+
+model UserRole {
+  id         String   @id @default(cuid())
+  userId     String
+  roleId     String
+  grantedBy  String?
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id])
+  role       Role     @relation(fields: [roleId], references: [id])
+
+  @@unique([userId, roleId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  token        String   @unique
+  refreshToken String   @unique
+  deviceInfo   String?
+  ipAddress    String?
+  userAgent    String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id])
+
+  @@index([token])
+  @@index([refreshToken])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  resource    String
+  action      String   // create, read, update, delete, manage
+  description String?
+  createdAt   DateTime @default(now())
+}
+
+// ============================================
+// CAMPAIGN SYSTEM
+// ============================================
+
+model Campaign {
+  id              String   @id @default(cuid())
+  name            String
+  description     String?
+  type            String   // phishing_sim, awareness_training, incident_response, sms_sim, qr_sim
+  status          String   @default("draft") // draft, pending_approval, approved, scheduled, running, paused, completed, cancelled
+  priority        String   @default("medium") // low, medium, high, critical
+  category        String?  // credential_harvest_awareness, social_engineering, ceo_fraud, etc.
+
+  // Scheduling
+  scheduledStart  DateTime?
+  scheduledEnd    DateTime?
+  timezone        String   @default("UTC")
+  recurrence      String?  // none, daily, weekly, monthly
+
+  // Safety & Restrictions
+  domainRestrictions String? // JSON array of allowed domains
+  internalOnly    Boolean  @default(true)
+  approvalRequired Boolean @default(true)
+  approvedBy      String?
+  approvedAt      DateTime?
+
+  // Configuration
+  config         String?  // JSON string for campaign config
+  templateId     String?
+  landingPageId  String?
+
+  // Metrics (denormalized for performance)
+  totalTargets    Int      @default(0)
+  emailsSent      Int      @default(0)
+  emailsDelivered Int      @default(0)
+  opensCount      Int      @default(0)
+  clicksCount     Int      @default(0)
+  reportsCount    Int      @default(0)
+  trainingCompleted Int    @default(0)
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  targets        CampaignTarget[]
+  awarenessEvents AwarenessEvent[]
+  template       Template?  @relation(fields: [templateId], references: [id])
+
+  @@index([organizationId])
+  @@index([status])
+  @@index([type])
+  @@index([scheduledStart])
+}
+
+model CampaignTarget {
+  id          String   @id @default(cuid())
+  campaignId  String
+  userId      String?
+  email       String
+  name        String?
+  department  String?
+  status      String   @default("pending") // pending, sent, delivered, opened, clicked, reported, training_completed, bounced
+  sentAt      DateTime?
+  openedAt    DateTime?
+  clickedAt   DateTime?
+  reportedAt  DateTime?
+  completedAt DateTime?
+  bouncedAt   DateTime?
+  metadata    String?  // JSON for additional tracking data
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  campaign    Campaign @relation(fields: [campaignId], references: [id])
+  user        User?    @relation(fields: [userId], references: [id])
+
+  @@index([campaignId])
+  @@index([email])
+  @@index([status])
+}
+
+// ============================================
+// TEMPLATE ENGINE
+// ============================================
+
+model Template {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  type         String   // email, landing_page, sms, qr_code
+  category     String?  // credential_awareness, social_engineering, ceo_fraud, etc.
+  content      String   // JSON string for template content/structure
+  subject      String?  // For email templates
+  previewText  String?  // Email preview text
+  htmlContent  String?  // Rendered HTML content
+  variables    String?  // JSON array of template variables
+  tags         String?  // JSON array of tags
+  isDefault    Boolean  @default(false)
+  isPublic     Boolean  @default(false)
+  difficulty   String   @default("medium") // easy, medium, hard
+  locale       String   @default("en")
+  version      Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  campaigns      Campaign[]
+
+  @@index([organizationId])
+  @@index([type])
+  @@index([category])
+}
+
+// ============================================
+// TRAINING SYSTEM
+// ============================================
+
+model TrainingModule {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  category    String   // phishing_awareness, social_engineering, password_security, data_protection, incident_response
+  type        String   // video, interactive, quiz, reading, simulation
+  content     String   // JSON string for module content
+  duration    Int      @default(0) // Duration in minutes
+  difficulty  String   @default("beginner") // beginner, intermediate, advanced
+  points      Int      @default(10)
+  isRequired  Boolean  @default(false)
+  isPublished Boolean  @default(false)
+  order       Int      @default(0)
+  tags        String?  // JSON array of tags
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  quizResults QuizResult[]
+
+  @@index([category])
+  @@index([difficulty])
+  @@index([isPublished])
+}
+
+model QuizResult {
+  id              String   @id @default(cuid())
+  userId          String
+  moduleId        String
+  score           Float    @default(0)
+  maxScore        Float    @default(100)
+  passed          Boolean  @default(false)
+  answers         String   // JSON array of answers
+  timeTaken       Int      @default(0) // seconds
+  attempts        Int      @default(1)
+  completedAt     DateTime @default(now())
+
+  user            User            @relation(fields: [userId], references: [id])
+  module          TrainingModule  @relation(fields: [moduleId], references: [id])
+
+  @@index([userId])
+  @@index([moduleId])
+  @@index([passed])
+}
+
+// ============================================
+// AWARENESS & TRACKING EVENTS
+// ============================================
+
+model AwarenessEvent {
+  id          String   @id @default(cuid())
+  eventType   String   // email_sent, email_opened, link_clicked, reported, training_assigned, training_completed, quiz_passed, quiz_failed
+  campaignId  String?
+  targetId    String?
+  userId      String
+  metadata    String?  // JSON for event-specific data
+  ipAddress   String?
+  userAgent   String?
+  timestamp   DateTime @default(now())
+
+  campaign    Campaign? @relation(fields: [campaignId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+
+  @@index([eventType])
+  @@index([campaignId])
+  @@index([userId])
+  @@index([timestamp])
+}
+
+// ============================================
+// NOTIFICATIONS
+// ============================================
+
+model Notification {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  message     String
+  type        String   // info, warning, success, error, security_alert
+  category    String?  // campaign, training, compliance, system, security
+  isRead      Boolean  @default(false)
+  actionUrl   String?
+  metadata    String?  // JSON
+  createdAt   DateTime @default(now())
+  readAt      DateTime?
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+// ============================================
+// AUDIT & COMPLIANCE
+// ============================================
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  action         String   // user.login, campaign.create, template.edit, etc.
+  resource       String   // user, campaign, template, etc.
+  resourceId     String?
+  description    String?
+  oldValues      String?  // JSON
+  newValues      String?  // JSON
+  severity       String   @default("info") // info, warning, high, critical
+  ipAddress      String?
+  userAgent      String?
+  timestamp      DateTime @default(now())
+
+  userId         String?
+  organizationId String?
+  user           User?          @relation(fields: [userId], references: [id])
+  organization   Organization?  @relation(fields: [organizationId], references: [id])
+
+  @@index([action])
+  @@index([resource])
+  @@index([userId])
+  @@index([organizationId])
+  @@index([timestamp])
+  @@index([severity])
+}
+
+model ComplianceEvent {
+  id             String   @id @default(cuid())
+  type           String   // gdpr, soc2, iso27001, hipaa, pci_dss
+  category       String   // data_retention, access_control, encryption, audit, privacy
+  status         String   // compliant, warning, violation, remediation_required
+  description    String
+  remediation    String?
+  dueDate        DateTime?
+  resolvedAt     DateTime?
+  metadata       String?  // JSON
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([type])
+  @@index([status])
+  @@index([organizationId])
+}
+
+// ============================================
+// INTEGRATIONS
+// ============================================
+
+model Integration {
+  id             String   @id @default(cuid())
+  type           String   // splunk, elastic, sentinel, qradar, syslog, ldap, okta, azure_ad, slack, teams
+  name           String
+  config         String   // JSON for integration config (encrypted sensitive fields)
+  status         String   @default("inactive") // active, inactive, error
+  lastSyncAt     DateTime?
+  lastError      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([type])
+  @@index([organizationId])
+  @@index([status])
+}
+
+model ApiKey {
+  id             String   @id @default(cuid())
+  name           String
+  keyHash        String
+  keyPrefix      String   // First 8 chars for identification
+  permissions    String   // JSON array of permissions
+  lastUsedAt     DateTime?
+  expiresAt      DateTime?
+  status         String   @default("active") // active, revoked, expired
+  createdAt      DateTime @default(now())
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([keyPrefix])
+  @@index([organizationId])
+  @@index([status])
+}
+
+model Webhook {
+  id             String   @id @default(cuid())
+  url            String
+  events         String   // JSON array of event types
+  secret         String?  // Webhook signing secret
+  status         String   @default("active") // active, inactive, failed
+  lastTriggeredAt DateTime?
+  failureCount   Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+// ============================================
+// REPORTING
+// ============================================
+
+model Report {
+  id             String   @id @default(cuid())
+  title          String
+  type           String   // campaign_summary, compliance, risk_assessment, executive, department
+  format         String   @default("pdf") // pdf, csv, json
+  status         String   @default("generating") // generating, ready, failed
+  data           String?  // JSON for report data
+  fileUrl        String?  // Path to generated file
+  period         String?  // e.g., "2024-Q1", "2024-01"
+  createdAt      DateTime @default(now())
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([type])
+  @@index([organizationId])
+  @@index([status])
+}

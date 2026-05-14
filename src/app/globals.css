@@ -1,0 +1,363 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ============================================================
+   DON PHISHER - Cybersecurity Theme (Light Mode)
+   Clean white/slate with emerald green accents
+   ============================================================ */
+:root {
+  --radius: 0.625rem;
+
+  /* Core surfaces */
+  --background: oklch(0.985 0.002 265);
+  --foreground: oklch(0.145 0.015 265);
+
+  /* Cards & popovers */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0.015 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0.015 265);
+
+  /* Primary: emerald-600 for strong contrast on light bg */
+  --primary: oklch(0.596 0.145 162.48);
+  --primary-foreground: oklch(1 0 0);
+
+  /* Secondary: very light cool slate */
+  --secondary: oklch(0.96 0.005 265);
+  --secondary-foreground: oklch(0.205 0.015 265);
+
+  /* Muted: subdued text & surfaces */
+  --muted: oklch(0.96 0.005 265);
+  --muted-foreground: oklch(0.556 0.015 265);
+
+  /* Accent: light emerald tint */
+  --accent: oklch(0.93 0.04 162.48);
+  --accent-foreground: oklch(0.205 0.015 265);
+
+  /* Destructive: red for errors/critical */
+  --destructive: oklch(0.577 0.245 27.325);
+
+  /* Borders & inputs */
+  --border: oklch(0.91 0.005 265);
+  --input: oklch(0.91 0.005 265);
+  --ring: oklch(0.596 0.145 162.48);
+
+  /* Chart palette: emerald, amber, red, cyan, purple */
+  --chart-1: oklch(0.596 0.145 162.48);
+  --chart-2: oklch(0.6 0.2 70);
+  --chart-3: oklch(0.577 0.245 27.325);
+  --chart-4: oklch(0.6 0.15 195);
+  --chart-5: oklch(0.5 0.25 303.9);
+
+  /* Sidebar */
+  --sidebar: oklch(0.97 0.003 265);
+  --sidebar-foreground: oklch(0.145 0.015 265);
+  --sidebar-primary: oklch(0.596 0.145 162.48);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.93 0.04 162.48);
+  --sidebar-accent-foreground: oklch(0.205 0.015 265);
+  --sidebar-border: oklch(0.91 0.005 265);
+  --sidebar-ring: oklch(0.596 0.145 162.48);
+}
+
+/* ============================================================
+   DON PHISHER - Cybersecurity Theme (Dark Mode - DEFAULT)
+   Deep navy/charcoal with emerald green accents
+   ============================================================ */
+.dark {
+  /* Core surfaces: deep navy-black */
+  --background: oklch(0.07 0.015 265);
+  --foreground: oklch(0.95 0.01 265);
+
+  /* Cards: slightly lifted dark slate */
+  --card: oklch(0.12 0.02 265);
+  --card-foreground: oklch(0.95 0.01 265);
+
+  /* Popovers */
+  --popover: oklch(0.12 0.02 265);
+  --popover-foreground: oklch(0.95 0.01 265);
+
+  /* Primary: vibrant emerald-500 */
+  --primary: oklch(0.696 0.17 162.48);
+  --primary-foreground: oklch(0.07 0.015 265);
+
+  /* Secondary: dark slate */
+  --secondary: oklch(0.18 0.025 265);
+  --secondary-foreground: oklch(0.9 0.01 265);
+
+  /* Muted: subdued surfaces & text */
+  --muted: oklch(0.18 0.025 265);
+  --muted-foreground: oklch(0.6 0.02 265);
+
+  /* Accent: green-tinted dark */
+  --accent: oklch(0.18 0.04 162.48);
+  --accent-foreground: oklch(0.95 0.01 265);
+
+  /* Destructive: vivid red */
+  --destructive: oklch(0.704 0.191 22.216);
+
+  /* Borders: subtle with slight cool tint */
+  --border: oklch(0.24 0.025 265);
+  --input: oklch(0.21 0.025 265);
+  --ring: oklch(0.696 0.17 162.48);
+
+  /* Chart palette: emerald, amber, red, cyan, purple */
+  --chart-1: oklch(0.696 0.17 162.48);
+  --chart-2: oklch(0.769 0.188 70.08);
+  --chart-3: oklch(0.645 0.246 16.439);
+  --chart-4: oklch(0.7 0.15 195);
+  --chart-5: oklch(0.627 0.265 303.9);
+
+  /* Sidebar: deepest dark */
+  --sidebar: oklch(0.09 0.02 265);
+  --sidebar-foreground: oklch(0.9 0.01 265);
+  --sidebar-primary: oklch(0.696 0.17 162.48);
+  --sidebar-primary-foreground: oklch(0.07 0.015 265);
+  --sidebar-accent: oklch(0.16 0.04 162.48);
+  --sidebar-accent-foreground: oklch(0.95 0.01 265);
+  --sidebar-border: oklch(0.24 0.025 265);
+  --sidebar-ring: oklch(0.696 0.17 162.48);
+}
+
+/* ============================================================
+   Base Layer
+   ============================================================ */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* ============================================================
+   Custom Cybersecurity Utility Classes
+   ============================================================ */
+
+/* Subtle emerald glow — for active items, CTAs, highlighted elements */
+.cyber-glow {
+  box-shadow:
+    0 0 15px oklch(0.696 0.17 162.48 / 15%),
+    0 0 30px oklch(0.696 0.17 162.48 / 8%);
+}
+
+.dark .cyber-glow {
+  box-shadow:
+    0 0 15px oklch(0.696 0.17 162.48 / 25%),
+    0 0 30px oklch(0.696 0.17 162.48 / 12%),
+    0 0 60px oklch(0.696 0.17 162.48 / 5%);
+}
+
+/* Border with subtle green tint */
+.cyber-border {
+  border-color: oklch(0.596 0.145 162.48 / 30%);
+}
+
+.dark .cyber-border {
+  border-color: oklch(0.696 0.17 162.48 / 25%);
+}
+
+/* Card for dashboard panels — dark bg, subtle border, slight glow */
+.cyber-card {
+  border: 1px solid oklch(0.596 0.145 162.48 / 15%);
+  background: oklch(1 0 0);
+  border-radius: var(--radius-lg);
+}
+
+.dark .cyber-card {
+  border-color: oklch(0.696 0.17 162.48 / 15%);
+  background: oklch(0.12 0.02 265);
+  box-shadow:
+    0 0 20px oklch(0.696 0.17 162.48 / 3%),
+    inset 0 1px 0 oklch(1 0 0 / 3%);
+}
+
+/* ---- Risk Level Indicators ---- */
+.risk-critical {
+  color: oklch(0.645 0.246 16.439);
+  background: oklch(0.645 0.246 16.439 / 12%);
+  border: 1px solid oklch(0.645 0.246 16.439 / 25%);
+}
+
+.risk-high {
+  color: oklch(0.704 0.191 22.216);
+  background: oklch(0.704 0.191 22.216 / 12%);
+  border: 1px solid oklch(0.704 0.191 22.216 / 25%);
+}
+
+.risk-medium {
+  color: oklch(0.769 0.188 70.08);
+  background: oklch(0.769 0.188 70.08 / 12%);
+  border: 1px solid oklch(0.769 0.188 70.08 / 25%);
+}
+
+.risk-low {
+  color: oklch(0.696 0.17 162.48);
+  background: oklch(0.696 0.17 162.48 / 12%);
+  border: 1px solid oklch(0.696 0.17 162.48 / 25%);
+}
+
+/* ---- Status Badge ---- */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.status-badge::before {
+  content: "";
+  display: block;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.status-badge--active {
+  color: oklch(0.696 0.17 162.48);
+  background: oklch(0.696 0.17 162.48 / 12%);
+  border: 1px solid oklch(0.696 0.17 162.48 / 20%);
+}
+
+.status-badge--pending {
+  color: oklch(0.769 0.188 70.08);
+  background: oklch(0.769 0.188 70.08 / 12%);
+  border: 1px solid oklch(0.769 0.188 70.08 / 20%);
+}
+
+.status-badge--completed {
+  color: oklch(0.7 0.15 195);
+  background: oklch(0.7 0.15 195 / 12%);
+  border: 1px solid oklch(0.7 0.15 195 / 20%);
+}
+
+.status-badge--failed {
+  color: oklch(0.645 0.246 16.439);
+  background: oklch(0.645 0.246 16.439 / 12%);
+  border: 1px solid oklch(0.645 0.246 16.439 / 20%);
+}
+
+/* ---- Dark Mode Scrollbar ---- */
+.dark {
+  scrollbar-color: oklch(0.3 0.025 265) oklch(0.12 0.02 265);
+}
+
+.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: oklch(0.09 0.02 265);
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: oklch(0.3 0.025 265);
+  border-radius: 4px;
+  border: 1px solid oklch(0.24 0.025 265);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.35 0.04 162.48);
+}
+
+/* ---- Subtle Scanline Overlay (optional atmospheric effect) ---- */
+.cyber-scanlines {
+  position: relative;
+}
+
+.cyber-scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    oklch(0 0 0 / 3%) 2px,
+    oklch(0 0 0 / 3%) 4px
+  );
+  border-radius: inherit;
+}
+
+/* ---- Pulsing indicator dot for live/active states ---- */
+.cyber-pulse {
+  position: relative;
+}
+
+.cyber-pulse::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: oklch(0.696 0.17 162.48);
+  animation: cyber-pulse-anim 2s ease-in-out infinite;
+}
+
+@keyframes cyber-pulse-anim {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 oklch(0.696 0.17 162.48 / 40%);
+  }
+  50% {
+    opacity: 0.7;
+    box-shadow: 0 0 0 6px oklch(0.696 0.17 162.48 / 0%);
+  }
+}
