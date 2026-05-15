@@ -677,7 +677,22 @@ We welcome contributions to Don Phisher! Please follow these guidelines:
 
 ## License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+**Don Phisher License v1.0** — Free for personal use; commercial use requires a license.
+
+| Use Case | License Required | Cost |
+|----------|-----------------|------|
+| Personal learning & research | None | Free |
+| Non-profit education & evaluation | None | Free |
+| Hobby & open-source projects | None | Free |
+| For-profit company internal use | Commercial License | Contact for pricing |
+| SaaS / managed service hosting | Commercial License | Contact for pricing |
+| Security consulting services | Commercial License | Contact for pricing |
+| Government / institutional operational use | Commercial License | Contact for pricing |
+| Distribution of derivative works (commercial) | Commercial License | Contact for pricing |
+
+> **Personal Use** is defined as non-commercial use by an individual for learning, research, evaluation, hobby projects, and non-profit educational activities. All other uses require a Commercial License.
+
+See the [LICENSE](LICENSE) file for the full license text. For commercial licensing inquiries, contact: [GitHub](https://github.com/cysec-don).
 
 ---
 

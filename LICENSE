@@ -1,21 +1,174 @@
-MIT License
+Don Phisher License
+Version 1.0
 
-Copyright (c) 2025 Cysec Don
+Copyright (c) 2025 Cysec Don. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+______________________________________________________________________
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+TERMS AND CONDITIONS
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+1. DEFINITIONS
+
+   "Software" refers to Don Phisher and all associated source code, documentation,
+   assets, and related materials.
+
+   "Licensor" refers to Cysec Don, the copyright holder of the Software.
+
+   "You" refers to any individual or legal entity exercising permissions granted
+   by this License.
+
+   "Personal Use" means use of the Software by an individual for non-commercial
+   purposes, including but not limited to personal learning, research, evaluation,
+   hobby projects, and non-profit educational activities that do not generate
+   revenue.
+
+   "Commercial Use" means any use of the Software that is primarily intended for
+   or directed toward commercial advantage or monetary compensation, including but
+   not limited to: use within a for-profit organization, integration into a
+   commercial product or service, use in a business operation, offering the
+   Software or any derivative work as a managed service, or any activity that
+   generates revenue directly or indirectly.
+
+   "Derivative Works" means any work that is based on the Software and for which
+   the editorial revisions, annotations, elaborations, or other modifications
+   represent an original work of authorship.
+
+______________________________________________________________________
+
+2. GRANT OF LICENSE — PERSONAL USE (FREE)
+
+   Subject to the terms and conditions of this License, the Licensor hereby grants
+   You a non-exclusive, worldwide, non-transferable, non-sublicensable license to:
+
+   a) Use, run, and operate the Software for Personal Use only;
+   b) Study and modify the Software source code for Personal Use only;
+   c) Create Derivative Works for Personal Use only; and
+   d) Distribute copies of the original, unmodified Software for non-commercial
+      purposes only, provided that this License is included with all copies.
+
+   This grant is provided free of charge and without any royalty or licensing fee,
+   provided Your use strictly qualifies as Personal Use as defined above.
+
+______________________________________________________________________
+
+3. COMMERCIAL USE — LICENSE REQUIRED
+
+   Commercial Use of the Software is NOT permitted under this License without
+   obtaining a separate Commercial License from the Licensor.
+
+   If You wish to use the Software for any Commercial purpose, You must contact
+   the Licensor to obtain a Commercial License. Commercial Licenses are available
+   under terms and pricing to be negotiated directly with the Licensor.
+
+   Examples of activities that require a Commercial License include, but are not
+   limited to:
+
+   a) Deploying the Software within a for-profit company for internal security
+      training or phishing simulation programs;
+   b) Integrating the Software into a product or service that is sold, licensed,
+      or offered as SaaS;
+   c) Using the Software to provide security consulting, auditing, or training
+      services to clients for a fee;
+   d) Hosting the Software as a managed service available to third parties;
+   e) Using the Software in any government, military, or institutional setting
+      where the use is operational rather than purely educational or evaluative;
+   f) Distributing Derivative Works for commercial purposes.
+
+   To inquire about a Commercial License, contact:
+   GitHub: https://github.com/cysec-don
+
+______________________________________________________________________
+
+4. CONDITIONS
+
+   The above rights are granted provided that You meet the following conditions:
+
+   a) You must give appropriate credit to the Licensor, provide a link to this
+      License, and indicate if changes were made. You may do so in any reasonable
+      manner, but not in any way that suggests the Licensor endorses You or Your
+      use of the Software.
+
+   b) You must include a copy of this License with every copy of the Software or
+      Derivative Works that You distribute.
+
+   c) If You modify the Software, You must clearly indicate that the Software has
+      been modified and include a description of the changes.
+
+   d) You must retain all copyright, patent, trademark, and attribution notices
+      present in the Software.
+
+______________________________________________________________________
+
+5. LIMITATIONS
+
+   a) You may NOT sublicense or transfer this License or any rights granted
+      hereunder to any third party.
+
+   b) You may NOT use the Software for any unlawful purpose or in violation of
+      any applicable law or regulation.
+
+   c) You may NOT remove, alter, or obscure any proprietary notices on the
+      Software.
+
+   d) You may NOT use the Software to conduct actual phishing attacks, harvest
+      credentials, intercept authentication tokens, or any other malicious
+      activity. The Software is designed strictly for ethical security awareness
+      training and simulation within authorized environments.
+
+   e) You may NOT distribute Derivative Works under a different license that
+      removes or weakens the commercial use restrictions of this License.
+
+______________________________________________________________________
+
+6. INTELLECTUAL PROPERTY
+
+   The Software and any Derivative Works are the intellectual property of the
+   Licensor. This License does not grant You any trademark, patent, or other
+   intellectual property rights in the Software beyond the limited rights
+   expressly granted herein. All rights not expressly granted are reserved by
+   the Licensor.
+
+______________________________________________________________________
+
+7. TERMINATION
+
+   This License and the rights granted hereunder will terminate automatically
+   upon any breach by You of the terms of this License. Upon termination, You
+   must destroy all copies of the Software and Derivative Works in Your
+   possession. Sections 4(d), 5, 6, 7, and 8 shall survive termination.
+
+______________________________________________________________________
+
+8. DISCLAIMER OF WARRANTIES AND LIMITATION OF LIABILITY
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
+   LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+   ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+   WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+   IN NO EVENT SHALL THE LICENSOR'S TOTAL LIABILITY TO YOU FOR ALL DAMAGES,
+   LOSSES, AND CAUSES OF ACTION (WHETHER IN CONTRACT, TORT, OR OTHERWISE)
+   EXCEED THE AMOUNT PAID BY YOU, IF ANY, FOR THE SOFTWARE.
+
+______________________________________________________________________
+
+9. MISCELLANEOUS
+
+   a) This License represents the complete agreement concerning the subject
+      matter hereof.
+
+   b) If any provision of this License is held to be unenforceable or invalid,
+      that provision shall be reformed only to the extent necessary to make it
+      enforceable, and the remaining provisions shall remain in full force and
+      effect.
+
+   c) This License shall be governed by and construed in accordance with the
+      laws of the jurisdiction in which the Licensor resides, without regard
+      to its conflict of law provisions.
+
+______________________________________________________________________
+
+For commercial licensing inquiries, please contact:
+GitHub: https://github.com/cysec-don
