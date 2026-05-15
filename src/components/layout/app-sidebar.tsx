@@ -2,7 +2,6 @@
 
 import {
   LayoutDashboard,
-  Target,
   GraduationCap,
   BarChart3,
   Shield,
@@ -18,6 +17,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
+import { NAV_ITEMS, type NavItem } from '@/lib/constants';
 import type { NavPage } from '@/lib/types';
 import {
   Sidebar,
@@ -48,7 +48,6 @@ import {
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   LayoutDashboard,
   Crosshair,
-  Target,
   GraduationCap,
   BarChart3,
   Shield,
@@ -61,29 +60,6 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   ShieldCheck,
   Siren,
 };
-
-interface NavItem {
-  id: NavPage;
-  label: string;
-  iconName: string;
-  badge?: number;
-  group: 'main' | 'security' | 'admin';
-}
-
-const NAV_ITEMS: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', iconName: 'LayoutDashboard', group: 'main' },
-  { id: 'campaigns', label: 'Campaigns', iconName: 'Crosshair', badge: 3, group: 'main' },
-  { id: 'training', label: 'Training', iconName: 'GraduationCap', group: 'main' },
-  { id: 'analytics', label: 'Analytics', iconName: 'BarChart3', group: 'main' },
-  { id: 'incident-response', label: 'Incident Response', iconName: 'Siren', badge: 1, group: 'security' },
-  { id: 'ai-engine', label: 'AI Engine', iconName: 'Brain', group: 'security' },
-  { id: 'compliance', label: 'Compliance', iconName: 'ShieldCheck', group: 'security' },
-  { id: 'integrations', label: 'Integrations', iconName: 'Puzzle', group: 'admin' },
-  { id: 'users', label: 'Users', iconName: 'Users', group: 'admin' },
-  { id: 'templates', label: 'Templates', iconName: 'FileCode', group: 'admin' },
-  { id: 'reports', label: 'Reports', iconName: 'FileBarChart', group: 'admin' },
-  { id: 'settings', label: 'Settings', iconName: 'Settings', group: 'admin' },
-];
 
 const GROUP_LABELS: Record<string, string> = {
   main: 'MAIN',

@@ -167,6 +167,7 @@ const OVERVIEW_METRICS: {
 const HEATMAP_CATEGORIES = ['Phishing', 'Social Eng.', 'Passwords', 'Data Prot.', 'Incidents'];
 const HEATMAP_DEPARTMENTS = ['Sales', 'Marketing', 'Operations', 'Finance', 'HR', 'Executive', 'Engineering', 'Legal'];
 
+// Deterministic heatmap generation based on department risk scores (no Math.random)
 function generateHeatmapData(): { dept: string; category: string; value: number }[] {
   const data: { dept: string; category: string; value: number }[] = [];
   const deptRiskMap: Record<string, number> = {};
@@ -174,11 +175,15 @@ function generateHeatmapData(): { dept: string; category: string; value: number 
     deptRiskMap[d.department] = d.riskScore;
   });
 
+  // Deterministic offsets per category, derived from category index
+  const categoryOffsets = [-10, -5, 3, 8, 12];
+
   HEATMAP_DEPARTMENTS.forEach((dept) => {
     const baseRisk = deptRiskMap[dept] ?? 50;
-    HEATMAP_CATEGORIES.forEach((cat) => {
-      const variance = Math.floor(Math.random() * 30) - 15;
-      const value = Math.max(0, Math.min(100, baseRisk + variance));
+    HEATMAP_CATEGORIES.forEach((cat, catIdx) => {
+      // Deterministic: use base risk + a fixed offset per category
+      const offset = categoryOffsets[catIdx] ?? 0;
+      const value = Math.max(0, Math.min(100, baseRisk + offset));
       data.push({ dept, category: cat, value });
     });
   });
@@ -288,9 +293,10 @@ export function AnalyticsPage() {
   });
 
   // Sort department risks by risk score descending for the table
+  // TODO: Connect to API with dateRange filter
   const sortedDepartments = useMemo(
     () => [...MOCK_DEPARTMENT_RISKS].sort((a, b) => b.riskScore - a.riskScore),
-    []
+    [dateRange]
   );
 
   // Filtered trend data for the line chart

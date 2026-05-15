@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Component, useEffect, ReactNode } from 'react';
 import { useAppStore } from '@/lib/store';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/app-sidebar';
@@ -18,6 +18,60 @@ import { IntegrationsPage } from '@/components/pages/integrations-page';
 import { ReportsPage } from '@/components/pages/reports-page';
 import { IncidentResponsePage } from '@/components/pages/incident-response-page';
 import { SettingsPage } from '@/components/pages/settings-page';
+import { AlertTriangle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+// =============================================================================
+// Error Boundary
+// =============================================================================
+interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { hasError: true, error };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-[400px] gap-4 p-8 text-center">
+          <div className="size-16 rounded-full bg-red-500/10 flex items-center justify-center">
+            <AlertTriangle className="size-8 text-red-400" />
+          </div>
+          <h2 className="text-xl font-bold">Something went wrong</h2>
+          <p className="text-sm text-muted-foreground max-w-md">
+            An unexpected error occurred while rendering this page. Please try refreshing.
+          </p>
+          <p className="text-sm text-muted-foreground mt-2">
+            {process.env.NODE_ENV === 'development' 
+              ? this.state.error?.message || 'Unknown error'
+              : 'An unexpected error occurred. Please try refreshing the page.'}
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => this.setState({ hasError: false, error: null })}
+          >
+            Try Again
+          </Button>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 // Seed some initial notifications
 const SEED_NOTIFICATIONS = [
@@ -94,7 +148,9 @@ export default function Home() {
       <SidebarInset>
         <AppHeader />
         <main className="flex-1 overflow-auto">
-          {renderPage()}
+          <ErrorBoundary>
+            {renderPage()}
+          </ErrorBoundary>
         </main>
       </SidebarInset>
       <NotificationPanel />

@@ -108,6 +108,21 @@ export function SettingsPage() {
   const [activeTab, setActiveTab] = useState('policies');
   const [saved, setSaved] = useState(false);
 
+  // Build controlled settings state from the static sections data
+  const [settings, setSettings] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    settingSections.forEach((section) => {
+      section.items.forEach((item) => {
+        initial[item.id] = item.enabled;
+      });
+    });
+    return initial;
+  });
+
+  const handleToggle = (id: string, checked: boolean) => {
+    setSettings((prev) => ({ ...prev, [id]: checked }));
+  };
+
   const handleSave = () => {
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -220,7 +235,11 @@ export function SettingsPage() {
                           <p className="text-[11px] text-muted-foreground mt-0.5">{item.description}</p>
                         )}
                       </div>
-                      <Switch defaultChecked={item.enabled} disabled={item.requiresEnterprise && false} />
+                      <Switch
+                        checked={settings[item.id] ?? item.enabled}
+                        onCheckedChange={(checked) => handleToggle(item.id, checked)}
+                        disabled={item.requiresEnterprise}
+                      />
                     </div>
                     {itemIndex < section.items.length - 1 && <Separator />}
                   </div>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { verifyAuth } from '@/lib/auth';
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -10,9 +11,12 @@ interface RouteContext {
  * Get a single campaign by ID with its targets and related data.
  */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: RouteContext
 ) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { id } = await context.params;
 
@@ -89,6 +93,9 @@ export async function PUT(
   request: NextRequest,
   context: RouteContext
 ) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { id } = await context.params;
     const body = await request.json();
@@ -155,6 +162,14 @@ export async function PUT(
       }
     }
 
+    if (updateData.scheduledEnd && updateData.scheduledStart && 
+    updateData.scheduledEnd <= updateData.scheduledStart) {
+      return NextResponse.json(
+        { success: false, error: 'Campaign end date must be after start date' },
+        { status: 400 }
+      );
+    }
+
     // Handle approval workflow
     if (body.status === 'approved') {
       updateData.approvedAt = new Date();
@@ -209,9 +224,12 @@ export async function PUT(
  * Soft delete a campaign by setting deletedAt timestamp.
  */
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   context: RouteContext
 ) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { id } = await context.params;
 

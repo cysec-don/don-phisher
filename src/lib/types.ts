@@ -100,6 +100,7 @@ export interface TrainingModule {
   id: string;
   title: string;
   description?: string;
+  content?: string;
   category: TrainingCategory;
   type: TrainingType;
   duration: number;

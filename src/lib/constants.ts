@@ -53,15 +53,15 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', iconName: 'LayoutDashboard', group: 'main' },
-  { id: 'campaigns', label: 'Campaigns', iconName: 'Crosshair', group: 'main' },
+  { id: 'campaigns', label: 'Campaigns', iconName: 'Crosshair', badge: 3, group: 'main' },
   { id: 'training', label: 'Training', iconName: 'GraduationCap', group: 'main' },
   { id: 'analytics', label: 'Analytics', iconName: 'BarChart3', group: 'main' },
-  { id: 'users', label: 'Users', iconName: 'Users', group: 'main' },
-  { id: 'templates', label: 'Templates', iconName: 'FileCode', group: 'security' },
+  { id: 'incident-response', label: 'Incident Response', iconName: 'Siren', badge: 1, group: 'security' },
   { id: 'ai-engine', label: 'AI Engine', iconName: 'Brain', group: 'security' },
   { id: 'compliance', label: 'Compliance', iconName: 'ShieldCheck', group: 'security' },
-  { id: 'incident-response', label: 'Incident Response', iconName: 'Siren', group: 'security' },
+  { id: 'templates', label: 'Templates', iconName: 'FileCode', group: 'security' },
   { id: 'integrations', label: 'Integrations', iconName: 'Puzzle', group: 'admin' },
+  { id: 'users', label: 'Users', iconName: 'Users', group: 'admin' },
   { id: 'reports', label: 'Reports', iconName: 'FileBarChart', group: 'admin' },
   { id: 'settings', label: 'Settings', iconName: 'Settings', group: 'admin' },
 ];
@@ -252,11 +252,11 @@ export const MOCK_CAMPAIGNS: Campaign[] = [
   {
     id: 'camp-001',
     name: 'Q1 2025 Spear Phishing Exercise',
-    description: 'Quarterly spear phishing simulation targeting all departments with realistic credential harvesting scenarios.',
+    description: 'Quarterly spear phishing awareness simulation targeting all departments to test resilience against credential harvesting attacks.',
     type: 'phishing_sim',
     status: 'running',
     priority: 'high',
-    category: 'Credential Harvesting',
+    category: 'Credential Theft Awareness',
     scheduledStart: '2025-02-01T09:00:00Z',
     scheduledEnd: '2025-02-14T18:00:00Z',
     timezone: 'America/New_York',
@@ -756,7 +756,7 @@ export const MOCK_TEMPLATES: Template[] = [
     name: 'Microsoft 365 Password Reset',
     description: 'Realistic Microsoft 365 password reset notification with branded styling.',
     type: 'email',
-    category: 'Credential Harvesting',
+    category: 'Credential Theft Awareness',
     subject: 'Action Required: Your password has expired',
     previewText: 'Your Microsoft 365 password needs to be updated immediately...',
     difficulty: 'easy',
@@ -788,7 +788,7 @@ export const MOCK_TEMPLATES: Template[] = [
     name: 'IT Helpdesk Credential Verify',
     description: 'Landing page mimicking internal IT portal for credential verification.',
     type: 'landing_page',
-    category: 'Credential Harvesting',
+    category: 'Credential Theft Awareness',
     difficulty: 'hard',
     isDefault: false,
     isPublic: false,
@@ -880,22 +880,28 @@ export const MOCK_TEMPLATES: Template[] = [
 function generateTrendData(): TrendDataPoint[] {
   const data: TrendDataPoint[] = [];
   const baseDate = new Date('2025-01-15');
+  
+  // Simple seeded PRNG for deterministic mock data
+  let seed = 42;
+  function seededRandom(): number {
+    seed = (seed * 16807 + 0) % 2147483647;
+    return (seed - 1) / 2147483646;
+  }
 
   for (let i = 0; i < 30; i++) {
     const date = new Date(baseDate);
     date.setDate(date.getDate() + i);
     const dateStr = date.toISOString().split('T')[0];
 
-    // Simulate realistic cybersecurity data with some variance
     const dayOfWeek = date.getDay();
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
     data.push({
       date: dateStr,
-      campaigns: isWeekend ? Math.floor(Math.random() * 2) + 1 : Math.floor(Math.random() * 4) + 2,
-      clicks: isWeekend ? Math.floor(Math.random() * 8) + 2 : Math.floor(Math.random() * 25) + 8,
-      reports: isWeekend ? Math.floor(Math.random() * 5) + 1 : Math.floor(Math.random() * 18) + 5,
-      training: isWeekend ? Math.floor(Math.random() * 10) + 3 : Math.floor(Math.random() * 30) + 10,
+      campaigns: isWeekend ? Math.floor(seededRandom() * 2) + 1 : Math.floor(seededRandom() * 4) + 2,
+      clicks: isWeekend ? Math.floor(seededRandom() * 8) + 2 : Math.floor(seededRandom() * 25) + 8,
+      reports: isWeekend ? Math.floor(seededRandom() * 5) + 1 : Math.floor(seededRandom() * 18) + 5,
+      training: isWeekend ? Math.floor(seededRandom() * 10) + 3 : Math.floor(seededRandom() * 30) + 10,
     });
   }
 

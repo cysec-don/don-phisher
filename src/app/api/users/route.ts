@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { verifyAuth } from '@/lib/auth';
+
+function sanitizeForAudit(obj: Record<string, unknown>): Record<string, unknown> {
+  const { passwordHash, mfaSecret, ...safe } = obj;
+  return safe;
+}
 
 /**
  * GET /api/users
@@ -7,14 +13,18 @@ import { db } from '@/lib/db';
  * Supports pagination via `page` and `limit` query parameters.
  */
 export async function GET(request: NextRequest) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+  const auth = authResult;
+
   try {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status');
     const department = searchParams.get('department');
     const orgId = searchParams.get('orgId');
     const search = searchParams.get('search');
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '20', 10);
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20', 10)));
     const skip = (page - 1) * limit;
 
     // Build filter conditions — exclude soft-deleted records
@@ -112,6 +122,10 @@ export async function GET(request: NextRequest) {
  * This endpoint stores passwordHash — the caller is responsible for hashing.
  */
 export async function POST(request: NextRequest) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+  const auth = authResult;
+
   try {
     const body = await request.json();
     const {
@@ -224,7 +238,7 @@ export async function POST(request: NextRequest) {
         resource: 'user',
         resourceId: user.id,
         description: `User "${user.email}" created`,
-        newValues: JSON.stringify(user),
+        newValues: JSON.stringify(sanitizeForAudit(user as unknown as Record<string, unknown>)),
         severity: 'info',
         organizationId,
       },

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { verifyAuth } from '@/lib/auth';
 
 /**
  * GET /api/templates
@@ -7,6 +8,9 @@ import { db } from '@/lib/db';
  * Supports pagination via `page` and `limit` query parameters.
  */
 export async function GET(request: NextRequest) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type');
@@ -15,8 +19,8 @@ export async function GET(request: NextRequest) {
     const isPublic = searchParams.get('isPublic');
     const isDefault = searchParams.get('isDefault');
     const search = searchParams.get('search');
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '20', 10);
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20', 10)));
     const skip = (page - 1) * limit;
 
     // Build filter conditions — exclude soft-deleted records
@@ -90,6 +94,9 @@ export async function GET(request: NextRequest) {
  * Required fields: name, type, content, organizationId
  */
 export async function POST(request: NextRequest) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const body = await request.json();
     const {
@@ -161,6 +168,31 @@ export async function POST(request: NextRequest) {
         { success: false, error: 'Email templates must have a subject line' },
         { status: 400 }
       );
+    }
+
+    // SECURITY: Prevent credential harvesting by rejecting templates with form/script elements
+    if (htmlContent) {
+      const dangerousPatterns = [/<form[\s>]/i, /<script[\s>]/i, /on\w+\s*=/i];
+      for (const pattern of dangerousPatterns) {
+        if (pattern.test(htmlContent)) {
+          return NextResponse.json(
+            { success: false, error: 'Template content contains prohibited elements (forms, scripts, or event handlers). This platform is for awareness training only.' },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
+    if (content) {
+      const dangerousPatterns = [/<form[\s>]/i, /<script[\s>]/i, /on\w+\s*=/i];
+      for (const pattern of dangerousPatterns) {
+        if (pattern.test(content)) {
+          return NextResponse.json(
+            { success: false, error: 'Template content contains prohibited elements (forms, scripts, or event handlers). This platform is for awareness training only.' },
+            { status: 400 }
+          );
+        }
+      }
     }
 
     const template = await db.template.create({

@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { verifyAuth } from '@/lib/auth';
+
+function sanitizeForAudit(obj: Record<string, unknown>): Record<string, unknown> {
+  const { passwordHash, mfaSecret, ...safe } = obj;
+  return safe;
+}
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -10,9 +16,13 @@ interface RouteContext {
  * Get a single user by ID with related data (roles, organization, activity stats).
  */
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: RouteContext
 ) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+  const auth = authResult;
+
   try {
     const { id } = await context.params;
 
@@ -115,6 +125,10 @@ export async function PUT(
   request: NextRequest,
   context: RouteContext
 ) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+  const auth = authResult;
+
   try {
     const { id } = await context.params;
     const body = await request.json();
@@ -135,8 +149,8 @@ export async function PUT(
     const updateData: Record<string, unknown> = {};
     const allowedFields = [
       'name', 'avatarUrl', 'department', 'jobTitle',
-      'timezone', 'locale', 'mfaEnabled', 'mfaSecret',
-      'trainingLevel', 'riskScore', 'status',
+      'timezone', 'locale', 'mfaEnabled',
+      'trainingLevel', 'status',
     ];
 
     for (const field of allowedFields) {
@@ -222,7 +236,7 @@ export async function PUT(
         resource: 'user',
         resourceId: id,
         description: `User "${existing.email}" updated`,
-        oldValues: JSON.stringify(existing),
+        oldValues: JSON.stringify(sanitizeForAudit(existing as unknown as Record<string, unknown>)),
         newValues: JSON.stringify(updateData),
         severity: 'info',
         organizationId: existing.organizationId,
@@ -248,9 +262,13 @@ export async function PUT(
  * Soft delete a user by setting deletedAt timestamp.
  */
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   context: RouteContext
 ) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+  const auth = authResult;
+
   try {
     const { id } = await context.params;
 
@@ -290,7 +308,7 @@ export async function DELETE(
         resource: 'user',
         resourceId: id,
         description: `User "${existing.email}" soft-deleted`,
-        oldValues: JSON.stringify(existing),
+        oldValues: JSON.stringify(sanitizeForAudit(existing as unknown as Record<string, unknown>)),
         severity: 'warning',
         organizationId: existing.organizationId,
       },

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import { toast } from 'sonner';
 import {
   Crosshair, Plus, Search, MoreHorizontal, Calendar, Users, Mail,
   ArrowUpDown, ArrowUp, ArrowDown, Eye, Edit, Pause, Play, XCircle,
@@ -83,7 +84,7 @@ const TIMEZONES = [
 
 // Generate fake trend data for click rate chart
 function generateClickTrend(campaign: Campaign) {
-  const points = [];
+  const points: Array<{ day: string; rate: number }> = [];
   const base = campaign.clicksCount / Math.max(campaign.emailsDelivered, 1) * 100;
   for (let i = 6; i >= 0; i--) {
     const variance = (Math.random() - 0.5) * 4;
@@ -101,7 +102,7 @@ function generateTargets(campaign: Campaign) {
   const statuses: Array<'sent' | 'delivered' | 'opened' | 'clicked' | 'reported' | 'trained'> = [
     'sent', 'delivered', 'delivered', 'opened', 'opened', 'clicked', 'reported', 'trained',
   ];
-  const targets = [];
+  const targets: Array<{ id: string; email: string; department: string; status: 'sent' | 'delivered' | 'opened' | 'clicked' | 'reported' | 'trained' }> = [];
   const count = Math.min(campaign.totalTargets, 12);
   for (let i = 0; i < count; i++) {
     const dept = depts[i % depts.length];
@@ -386,7 +387,7 @@ function CampaignsTable({
                           <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onAction('edit', campaign); }}>
                             <Edit className="size-4" /> Edit
                           </DropdownMenuItem>
-                          {(campaign.status === 'running' || campaign.status === 'scheduled') && (
+                          {campaign.status === 'running' && (
                             <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onAction('pause', campaign); }}>
                               <Pause className="size-4" /> Pause
                             </DropdownMenuItem>
@@ -450,12 +451,16 @@ function CreateCampaignDialog({
 
   const handleCreate = (asDraft: boolean) => {
     if (!name.trim()) return;
+    if (!asDraft && !complianceChecked) {
+      toast.error('Please confirm safety compliance before submitting.');
+      return;
+    }
     onCreate({
       name: name.trim(),
       description: description.trim() || undefined,
       type,
       priority,
-      status: asDraft ? 'draft' : 'scheduled',
+      status: asDraft ? 'draft' : 'pending_approval',
       scheduledStart: scheduledDate && scheduledTime
         ? new Date(`${scheduledDate}T${scheduledTime}`).toISOString()
         : undefined,
@@ -700,7 +705,7 @@ function CreateCampaignDialog({
             disabled={!name.trim() || !complianceChecked}
           >
             <Send className="size-4 mr-1.5" />
-            Create & Schedule
+            Submit for Approval
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -798,7 +803,7 @@ function CampaignDetailView({
           </div>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0 ml-10 sm:ml-0">
-          {(campaign.status === 'running' || campaign.status === 'scheduled') && (
+          {campaign.status === 'running' && (
             <Button variant="outline" size="sm" className="gap-1.5" onClick={() => onAction('pause', campaign)}>
               <Pause className="size-3.5" /> Pause
             </Button>
@@ -1111,23 +1116,8 @@ export function CampaignsPage() {
           return { ...c, status: 'running' as CampaignStatus, updatedAt: new Date().toISOString() };
         case 'cancel':
           return { ...c, status: 'cancelled' as CampaignStatus, updatedAt: new Date().toISOString() };
-        case 'duplicate': {
-          const newCampaign: Campaign = {
-            ...c,
-            id: `camp-${Date.now()}`,
-            name: `${c.name} (Copy)`,
-            status: 'draft' as CampaignStatus,
-            emailsSent: 0,
-            emailsDelivered: 0,
-            opensCount: 0,
-            clicksCount: 0,
-            reportsCount: 0,
-            trainingCompleted: 0,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-          };
-          return newCampaign;
-        }
+        case 'duplicate':
+          return c;
         default:
           return c;
       }

@@ -105,7 +105,7 @@ export const useAppStore = create<AppState>((set) => ({
     set((state) => {
       const newNotification: Notification = {
         ...notification,
-        id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        id: `notif-${crypto.randomUUID()}`,
         createdAt: new Date().toISOString(),
       };
       const notifications = [newNotification, ...state.notifications];

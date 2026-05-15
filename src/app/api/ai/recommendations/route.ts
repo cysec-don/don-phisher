@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { verifyAuth } from '@/lib/auth';
 
 /**
  * GET /api/ai/recommendations
@@ -8,6 +9,10 @@ import { db } from '@/lib/db';
  * defensive security awareness recommendations.
  */
 export async function GET(request: NextRequest) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+  const auth = authResult;
+
   try {
     const { searchParams } = new URL(request.url);
     const orgId = searchParams.get('orgId');
@@ -264,6 +269,10 @@ export async function GET(request: NextRequest) {
  * Required fields: prompt, orgId
  */
 export async function POST(request: NextRequest) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+  const auth = authResult;
+
   try {
     const body = await request.json();
     const { prompt, orgId, context: userContext } = body;

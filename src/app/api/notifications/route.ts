@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { verifyAuth } from '@/lib/auth';
 
 /**
  * GET /api/notifications
@@ -8,14 +9,18 @@ import { db } from '@/lib/db';
  * Supports pagination via `page` and `limit` query parameters.
  */
 export async function GET(request: NextRequest) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { searchParams } = new URL(request.url);
+    // TODO: Use auth.userId instead of query param for production security
     const userId = searchParams.get('userId');
     const isRead = searchParams.get('isRead');
     const type = searchParams.get('type');
     const category = searchParams.get('category');
-    const page = parseInt(searchParams.get('page') || '1', 10);
-    const limit = parseInt(searchParams.get('limit') || '20', 10);
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '20', 10)));
     const skip = (page - 1) * limit;
 
     if (!userId) {
@@ -81,6 +86,9 @@ export async function GET(request: NextRequest) {
  * Otherwise, only the specified notificationIds are marked.
  */
 export async function PUT(request: NextRequest) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const body = await request.json();
     const { userId, notificationIds, markAll } = body;

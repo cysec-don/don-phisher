@@ -169,6 +169,7 @@ export function TrainingPage() {
       id: `train-${Date.now()}`,
       title: formTitle,
       description: formDescription || undefined,
+      content: formContent || JSON.stringify({ sections: [] }),
       category: formCategory as TrainingCategory,
       type: formType as TrainingType,
       duration: parseInt(formDuration) || 15,
