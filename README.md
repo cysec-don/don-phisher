@@ -41,7 +41,7 @@
 - **Campaign Management** — Full lifecycle management with 8 status states (draft → pending_approval → approved → scheduled → running → paused → completed → cancelled), approval workflows, scheduling, recurrence, and domain restrictions.
 - **Security Awareness Training** — Built-in training modules across 5 categories: Phishing Awareness, Social Engineering, Password Security, Data Protection, and Incident Response. Supports video, interactive, quiz, reading, and simulation content types.
 - **Incident Response Training** — Hands-on IR scenarios including Suspicious Email Analysis, IOC Extraction, Email Header Analysis, Sandbox Exercises, and SOC Triage Simulations with beginner-to-advanced difficulty levels.
-- **AI Engine** — AI-powered capabilities for intelligent template recommendations, risk score analysis, anomaly detection, and automated campaign optimization with built-in safety constraints.
+- **Democratized AI Engine** — Choose from 21 AI providers (OpenAI, Anthropic, Google Gemini, Mistral, Cohere, Hugging Face, Azure OpenAI, AWS Bedrock, Groq, Together AI, Anyscale, DeepSeek, Perplexity, AI21, Fireworks, Replicate, Ollama, LM Studio, LocalAI, vLLM, and Z AI). Run multiple LLMs simultaneously with parallel multi-model execution. Assign different providers to different use-cases (phishing analysis, risk scoring, compliance, content generation, etc.). For maximum privacy, use local providers like Ollama, LM Studio, LocalAI, or vLLM — all data stays on your machine with zero cloud transmission. Cloud providers are available for organizations that prefer managed services.
 
 ### Analytics & Reporting
 
@@ -63,7 +63,7 @@
 - **Identity Providers** — SSO integration with Okta, Azure Active Directory, and LDAP for user provisioning and authentication.
 - **Notification Channels** — Slack and Microsoft Teams webhook integrations for real-time security alerts and campaign notifications.
 - **API & Webhooks** — RESTful API with API key management, webhook event subscriptions, and integration health monitoring.
-- **z-ai-web-dev-sdk** — Integrated AI SDK for intelligent recommendations and automated analysis.
+- **Democratized Multi-LLM AI** — 21 AI provider integrations with parallel multi-model execution, use-case routing, and provider-agnostic safety layers. Includes both cloud (OpenAI, Anthropic, Gemini, etc.) and local/self-hosted (Ollama, LM Studio, LocalAI, vLLM) options.
 
 ### Security Features
 
@@ -87,13 +87,13 @@
 | **Data Fetching** | TanStack React Query 5 |
 | **Charts** | Recharts 2.15 (Area, Bar, Pie, Radial charts) |
 | **Database** | SQLite (via Prisma ORM) — configurable to PostgreSQL |
-| **ORM** | Prisma 6 with 18 data models |
+| **ORM** | Prisma 6 with 19 data models |
 | **Authentication** | JWT + Session-based with MFA support |
 | **Forms** | React Hook Form 7 + Zod validation |
 | **Animations** | Framer Motion 12 |
 | **Date Handling** | date-fns 4 |
 | **Icons** | Lucide React |
-| **AI** | z-ai-web-dev-sdk |
+| **AI** | 21 providers (OpenAI, Anthropic, Ollama, LM Studio, etc.) |
 | **Runtime** | Bun (package manager & runtime) |
 | **Reverse Proxy** | Caddy (production) |
 
@@ -153,8 +153,27 @@ JWT_SECRET="your-super-secret-jwt-key-change-in-production"
 NEXTAUTH_SECRET="your-nextauth-secret-change-in-production"
 NEXTAUTH_URL="http://localhost:3000"
 
-# Optional: AI Integration
-# Z_AI_API_KEY="your-z-ai-api-key"
+# Optional: AI Provider API Keys (configure only the providers you use)
+# The platform supports 21 AI providers. Configure only the ones you need.
+# Cloud Providers:
+# OPENAI_API_KEY="sk-..."
+# ANTHROPIC_API_KEY="sk-ant-..."
+# GOOGLE_GEMINI_API_KEY="AIza..."
+# MISTRAL_API_KEY="your-mistral-api-key"
+# COHERE_API_KEY="your-cohere-api-key"
+# HUGGINGFACE_API_KEY="hf_..."
+# AZURE_OPENAI_API_KEY="your-azure-api-key"
+# GROQ_API_KEY="gsk_..."
+# DEEPSEEK_API_KEY="your-deepseek-api-key"
+# PERPLEXITY_API_KEY="pplx-..."
+
+# Local / Self-Hosted Providers (no API keys needed):
+# OLLAMA_ENDPOINT="http://localhost:11434"
+# LM_STUDIO_ENDPOINT="http://localhost:1234/v1"
+# LOCALAI_ENDPOINT="http://localhost:8080/v1"
+# VLLM_ENDPOINT="http://localhost:8000/v1"
+
+# Z AI (built-in, works out of the box — no configuration needed)
 
 # Optional: Email Service (for sending phishing simulations)
 # SMTP_HOST="smtp.example.com"
@@ -365,6 +384,9 @@ In development mode, requests are auto-authenticated with `X-Organization-Id` an
 | `GET` | `/api/integrations` | List configured integrations |
 | **AI Engine** | | |
 | `GET` | `/api/ai/recommendations` | Get AI-powered recommendations |
+| `POST` | `/api/ai/recommendations` | Request AI analysis (multi-LLM) |
+| `GET` | `/api/ai/providers` | List configured & available AI providers |
+| `POST` | `/api/ai/providers` | Configure a new AI provider |
 | **Incident Response** | | |
 | `GET` | `/api/incident-response` | List IR scenarios |
 
@@ -424,20 +446,22 @@ don-phisher/
 │   │       ├── route.ts                    # Health check
 │   │       ├── campaigns/
 │   │       │   ├── route.ts                # GET, POST /api/campaigns
-│   │       │   └── [id]/route.ts           # GET, PATCH, DELETE /api/campaigns/:id
-│   │       ├── training/route.ts           # GET /api/training
-│   │       ├── templates/route.ts          # GET /api/templates
+│   │       │   └── [id]/route.ts           # GET, PUT, DELETE /api/campaigns/:id
+│   │       ├── training/route.ts           # GET, POST /api/training
+│   │       ├── templates/route.ts          # GET, POST /api/templates
 │   │       ├── users/
-│   │       │   ├── route.ts                # GET /api/users
-│   │       │   └── [id]/route.ts           # PATCH /api/users/:id
+│   │       │   ├── route.ts                # GET, POST /api/users
+│   │       │   └── [id]/route.ts           # GET, PUT, DELETE /api/users/:id
 │   │       ├── analytics/overview/route.ts # GET /api/analytics/overview
 │   │       ├── compliance/route.ts         # GET /api/compliance
 │   │       ├── audit-logs/route.ts         # GET /api/audit-logs
-│   │       ├── notifications/route.ts      # GET /api/notifications
-│   │       ├── reports/route.ts            # GET /api/reports
-│   │       ├── integrations/route.ts       # GET /api/integrations
-│   │       ├── ai/recommendations/route.ts # GET /api/ai/recommendations
-│   │       └── incident-response/route.ts  # GET /api/incident-response
+│   │       ├── notifications/route.ts      # GET, PUT /api/notifications
+│   │       ├── reports/route.ts            # GET, POST /api/reports
+│   │       ├── integrations/route.ts       # GET, POST /api/integrations
+│   │       ├── ai/
+│   │       │   ├── recommendations/route.ts # GET, POST /api/ai/recommendations
+│   │       │   └── providers/route.ts        # GET, POST /api/ai/providers
+│   │       └── incident-response/route.ts  # GET, POST /api/incident-response
 │   ├── components/
 │   │   ├── layout/             # Layout components
 │   │   │   ├── app-sidebar.tsx         # Navigation sidebar
@@ -450,7 +474,7 @@ don-phisher/
 │   │   │   ├── analytics-page.tsx      # Analytics & trends
 │   │   │   ├── users-page.tsx          # User management
 │   │   │   ├── templates-page.tsx      # Template library
-│   │   │   ├── ai-engine-page.tsx      # AI engine status
+│   │   │   ├── ai-engine-page.tsx      # Democratized AI engine (21 providers)
 │   │   │   ├── compliance-page.tsx     # Compliance tracking
 │   │   │   ├── integrations-page.tsx   # SIEM/identity connectors
 │   │   │   ├── reports-page.tsx        # Report generation
@@ -464,6 +488,8 @@ don-phisher/
 │   │   └── use-toast.ts        # Toast notification hook
 │   └── lib/                    # Core libraries
 │       ├── auth.ts             # Authentication & RBAC middleware
+│       ├── ai-service.ts       # Multi-LLM adapter layer & provider routing
+│       ├── ai-providers.ts     # 21 AI provider metadata registry
 │       ├── constants.ts        # Mock data, status mappings, navigation
 │       ├── db.ts               # Prisma client singleton
 │       ├── store.ts            # Zustand global state store
@@ -480,7 +506,7 @@ don-phisher/
 
 ### Database Schema
 
-The Prisma schema defines **18 models** organized into 6 domains:
+The Prisma schema defines **19 models** organized into 7 domains:
 
 **Core Auth & User Management**:
 - `Organization` — Multi-tenant root entity with branding, settings, plan tiers
@@ -513,6 +539,9 @@ The Prisma schema defines **18 models** organized into 6 domains:
 - `ApiKey` — API key management with prefix identification and permissions
 - `Webhook` — Event-driven webhook subscriptions with failure tracking
 
+**AI Provider System**:
+- `AIProvider` — Configured AI provider instances with 21 provider types, use-case routing, parallel execution flags, health checks, and token tracking
+
 **Reporting**:
 - `Report` — Generated reports with format, status, and period tracking
 
@@ -531,6 +560,8 @@ User Browser
     │       └─→ API Routes (REST)
     │               │
     │               ├─→ Auth Middleware (verifyAuth)
+    │               ├─→ AI Service (multi-LLM routing)
+    │               │       └─→ Provider Adapters (OpenAI, Anthropic, Gemini, Ollama, etc.)
     │               ├─→ Prisma ORM
     │               │       └─→ SQLite / PostgreSQL
     │               └─→ Audit Logging
@@ -612,6 +643,7 @@ The included `Caddyfile` configures Caddy to:
 - [ ] Configure SSO with Okta/Azure AD
 - [ ] Review and update RBAC roles for your organization
 - [ ] Set `NODE_ENV=production`
+- [ ] Configure AI providers for your organization's needs
 
 ---
 

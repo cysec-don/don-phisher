@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { verifyAuth } from '@/lib/auth';
 
 /**
  * GET /api/analytics/overview
@@ -7,6 +8,9 @@ import { db } from '@/lib/db';
  * Provides key metrics: campaign stats, user risk distribution, training progress, etc.
  */
 export async function GET(request: NextRequest) {
+  const authResult = await verifyAuth(request);
+  if (authResult instanceof NextResponse) return authResult;
+
   try {
     const { searchParams } = new URL(request.url);
     const orgId = searchParams.get('orgId');

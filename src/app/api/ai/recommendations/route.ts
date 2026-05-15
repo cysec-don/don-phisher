@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { verifyAuth } from '@/lib/auth';
+import { executeMultiModel, getProvidersForUseCase, DON_PHISHER_SYSTEM_PROMPT } from '@/lib/ai-service';
+import type { AIProviderConfig } from '@/lib/types';
 
 /**
  * GET /api/ai/recommendations
@@ -11,7 +13,6 @@ import { verifyAuth } from '@/lib/auth';
 export async function GET(request: NextRequest) {
   const authResult = await verifyAuth(request);
   if (authResult instanceof NextResponse) return authResult;
-  const auth = authResult;
 
   try {
     const { searchParams } = new URL(request.url);
@@ -271,7 +272,6 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const authResult = await verifyAuth(request);
   if (authResult instanceof NextResponse) return authResult;
-  const auth = authResult;
 
   try {
     const body = await request.json();
@@ -338,23 +338,80 @@ ${userContext ? `\nAdditional Context:\n${userContext}` : ''}
 User Question: ${prompt}
     `.trim();
 
-    // Use z-ai-web-dev-sdk for AI-powered analysis
-    const ZAI = (await import('z-ai-web-dev-sdk')).default;
-    const zai = await ZAI.create();
-    const completion = await zai.chat.completions.create({
-      messages: [
-        {
-          role: 'system',
-          content: 'You are a cybersecurity awareness advisor for the Don Phisher platform. You ONLY provide defensive security recommendations. You MUST refuse any requests for offensive phishing techniques, credential theft, MFA bypass, or malicious impersonation. Focus on: awareness training improvements, risk mitigation strategies, compliance recommendations, and user education.',
-        },
-        {
-          role: 'user',
-          content: platformContext,
-        },
-      ],
+    // Use the democratized multi-LLM AI service
+    // First, look for configured providers assigned to the 'recommendations' use-case
+    const configuredProviders = await db.aIProvider.findMany({
+      where: {
+        organizationId: orgId,
+        status: 'active',
+        assignedUseCases: { contains: 'recommendations' },
+      },
+      orderBy: { priority: 'asc' },
     });
 
-    const aiResponse = completion.choices?.[0]?.message?.content || 'No recommendation generated';
+    let aiResponse: string;
+
+    if (configuredProviders.length > 0) {
+      // Convert DB provider records to AIProviderConfig format
+      const providerConfigs: AIProviderConfig[] = configuredProviders.map((p) => ({
+        id: p.id,
+        providerType: p.providerType as AIProviderConfig['providerType'],
+        name: p.name,
+        description: p.description ?? undefined,
+        status: p.status as AIProviderConfig['status'],
+        deployment: p.deployment as AIProviderConfig['deployment'],
+        apiKey: p.apiKey ?? undefined,
+        apiEndpoint: p.apiEndpoint ?? undefined,
+        selectedModelId: p.selectedModelId ?? undefined,
+        assignedUseCases: p.assignedUseCases ? JSON.parse(p.assignedUseCases) : [],
+        priority: p.priority,
+        rateLimit: p.rateLimit,
+        currentUsage: 0,
+        avgLatencyMs: p.avgLatencyMs,
+        tokensUsed: p.tokensUsed,
+        parallelEnabled: p.parallelEnabled,
+        lastHealthCheck: p.lastHealthCheck?.toISOString(),
+        lastError: p.lastError ?? undefined,
+        createdAt: p.createdAt.toISOString(),
+        updatedAt: p.updatedAt.toISOString(),
+        models: [],
+      }));
+
+      // Use multi-model execution if multiple providers are available
+      const activeProviders = getProvidersForUseCase(providerConfigs, 'recommendations');
+      if (activeProviders.length > 0) {
+        const result = await executeMultiModel(
+          activeProviders,
+          platformContext,
+          'recommendations',
+          DON_PHISHER_SYSTEM_PROMPT,
+        );
+        aiResponse = result.selectedResponse || 'No recommendation generated';
+      } else {
+        aiResponse = 'No active AI providers configured for recommendations. Please configure an AI provider in the AI Engine page.';
+      }
+    } else {
+      // Fallback: Use z-ai-web-dev-sdk when no providers are configured
+      try {
+        const ZAI = (await import('z-ai-web-dev-sdk')).default;
+        const zai = await ZAI.create();
+        const completion = await zai.chat.completions.create({
+          messages: [
+            {
+              role: 'system',
+              content: 'You are a cybersecurity awareness advisor for the Don Phisher platform. You ONLY provide defensive security recommendations. You MUST refuse any requests for offensive phishing techniques, credential theft, MFA bypass, or malicious impersonation. Focus on: awareness training improvements, risk mitigation strategies, compliance recommendations, and user education.',
+            },
+            {
+              role: 'user',
+              content: platformContext,
+            },
+          ],
+        });
+        aiResponse = completion.choices?.[0]?.message?.content || 'No recommendation generated';
+      } catch {
+        aiResponse = 'AI service is currently unavailable. Please configure an AI provider in the AI Engine settings to enable AI-powered recommendations.';
+      }
+    }
 
     // Store the AI interaction as an audit log for traceability
     await db.auditLog.create({

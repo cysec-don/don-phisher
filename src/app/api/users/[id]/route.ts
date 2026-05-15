@@ -21,7 +21,6 @@ export async function GET(
 ) {
   const authResult = await verifyAuth(request);
   if (authResult instanceof NextResponse) return authResult;
-  const auth = authResult;
 
   try {
     const { id } = await context.params;
@@ -127,7 +126,6 @@ export async function PUT(
 ) {
   const authResult = await verifyAuth(request);
   if (authResult instanceof NextResponse) return authResult;
-  const auth = authResult;
 
   try {
     const { id } = await context.params;
@@ -267,7 +265,6 @@ export async function DELETE(
 ) {
   const authResult = await verifyAuth(request);
   if (authResult instanceof NextResponse) return authResult;
-  const auth = authResult;
 
   try {
     const { id } = await context.params;

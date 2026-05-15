@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const orgId = searchParams.get('orgId') || authResult.organizationId;
 
-    const configuredProviders = await db.aIPROVIDER.findMany({
+    const configuredProviders = await db.aIProvider.findMany({
       where: { organizationId: orgId },
       orderBy: { priority: 'asc' },
     });
@@ -103,7 +103,7 @@ export async function POST(request: NextRequest) {
 
     const defaultModel = selectedModelId || getDefaultModelForProvider(providerType)?.id || null;
 
-    const provider = await db.aIPROVIDER.create({
+    const provider = await db.aIProvider.create({
       data: {
         providerType,
         name: name || meta.name,

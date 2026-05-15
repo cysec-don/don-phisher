@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, Menu, Moon, Plus, Search, Sun, Zap } from 'lucide-react';
+import { Bell, Moon, Plus, Search, Sun, Zap } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useAppStore } from '@/lib/store';
 import type { NavPage } from '@/lib/types';
@@ -39,7 +39,7 @@ const PAGE_DESCRIPTIONS: Record<NavPage, string> = {
   analytics: 'Risk analytics & reporting',
   users: 'User management & risk profiles',
   templates: 'Phishing & training templates',
-  'ai-engine': 'AI-powered threat simulation',
+  'ai-engine': 'Democratized multi-LLM AI engine',
   compliance: 'Compliance monitoring & audit',
   integrations: 'Third-party service integrations',
   reports: 'Generate & download reports',

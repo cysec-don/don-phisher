@@ -5,35 +5,24 @@ import {
   Brain,
   Sparkles,
   Cpu,
-  Zap,
-  BarChart3,
-  GraduationCap,
-  UserCheck,
-  ShieldCheck,
   AlertTriangle,
   Filter,
-  ScanEye,
+  ShieldCheck,
   ShieldAlert,
-  MessageSquare,
   CheckCircle,
   Info,
-  Activity,
   Plus,
   Search,
-  Server,
   Cloud,
   HardDrive,
-  Settings2,
   ToggleLeft,
   ToggleRight,
   ChevronDown,
   ChevronUp,
   X,
-  Globe,
   Lock,
   Eye,
   EyeOff,
-  Loader2,
   Radio,
   Layers,
 } from 'lucide-react';
@@ -609,7 +598,7 @@ export function AIEnginePage() {
             <Layers className="size-3" />
             {parallelProviders.length} Parallel
           </Badge>
-          <Button size="sm" className="text-xs gap-1.5" onClick={() => { setSelectedProviderType(null); setConfigureOpen(true); }}>
+          <Button size="sm" className="text-xs gap-1.5" onClick={() => setActiveTab('available')}>
             <Plus className="size-3.5" />
             Add Provider
           </Button>

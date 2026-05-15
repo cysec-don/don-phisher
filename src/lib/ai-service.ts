@@ -12,7 +12,6 @@ import type {
 } from '@/lib/types';
 import {
   getProviderMeta,
-  getDefaultModelForProvider,
   AI_PROVIDERS,
 } from '@/lib/ai-providers';
 

@@ -10,7 +10,6 @@ import { verifyAuth } from '@/lib/auth';
 export async function GET(request: NextRequest) {
   const authResult = await verifyAuth(request);
   if (authResult instanceof NextResponse) return authResult;
-  const auth = authResult;
 
   try {
     const { searchParams } = new URL(request.url);
@@ -84,7 +83,6 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const authResult = await verifyAuth(request);
   if (authResult instanceof NextResponse) return authResult;
-  const auth = authResult;
 
   try {
     const body = await request.json();

@@ -19,8 +19,6 @@ import type {
   AIProviderConfig,
   AIUseCase,
 } from '@/lib/types';
-import { getDefaultModelForProvider } from '@/lib/ai-providers';
-
 interface AppState {
   // Navigation
   currentPage: NavPage;
