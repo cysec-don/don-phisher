@@ -289,7 +289,8 @@
 }
 
 /* ---- Dark Mode Scrollbar ---- */
-.dark {
+.dark,
+.dark * {
   scrollbar-color: oklch(0.3 0.025 265) oklch(0.12 0.02 265);
 }
 

@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { useAppStore } from '@/lib/store';
-import type { NavPage } from '@/lib/types';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { AppHeader } from '@/components/layout/app-header';
@@ -19,22 +18,6 @@ import { IntegrationsPage } from '@/components/pages/integrations-page';
 import { ReportsPage } from '@/components/pages/reports-page';
 import { IncidentResponsePage } from '@/components/pages/incident-response-page';
 import { SettingsPage } from '@/components/pages/settings-page';
-
-// Page component mapping
-const pageComponents: Record<NavPage, React.ComponentType> = {
-  dashboard: DashboardPage,
-  campaigns: CampaignsPage,
-  training: TrainingPage,
-  analytics: AnalyticsPage,
-  users: UsersPage,
-  templates: TemplatesPage,
-  'ai-engine': AIEnginePage,
-  compliance: CompliancePage,
-  integrations: IntegrationsPage,
-  reports: ReportsPage,
-  'incident-response': IncidentResponsePage,
-  settings: SettingsPage,
-};
 
 // Seed some initial notifications
 const SEED_NOTIFICATIONS = [
@@ -87,7 +70,23 @@ export default function Home() {
     }
   }, [notifications.length, addNotification]);
 
-  const PageComponent = pageComponents[currentPage];
+  const renderPage = () => {
+    switch (currentPage) {
+      case 'dashboard': return <DashboardPage />;
+      case 'campaigns': return <CampaignsPage />;
+      case 'training': return <TrainingPage />;
+      case 'analytics': return <AnalyticsPage />;
+      case 'users': return <UsersPage />;
+      case 'templates': return <TemplatesPage />;
+      case 'ai-engine': return <AIEnginePage />;
+      case 'compliance': return <CompliancePage />;
+      case 'integrations': return <IntegrationsPage />;
+      case 'reports': return <ReportsPage />;
+      case 'incident-response': return <IncidentResponsePage />;
+      case 'settings': return <SettingsPage />;
+      default: return <DashboardPage />;
+    }
+  };
 
   return (
     <SidebarProvider defaultOpen>
@@ -95,7 +94,7 @@ export default function Home() {
       <SidebarInset>
         <AppHeader />
         <main className="flex-1 overflow-auto">
-          <PageComponent />
+          {renderPage()}
         </main>
       </SidebarInset>
       <NotificationPanel />

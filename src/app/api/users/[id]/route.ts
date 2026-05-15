@@ -16,7 +16,7 @@ export async function GET(
   try {
     const { id } = await context.params;
 
-    const user = await db.user.findUnique({
+    const user = await db.user.findFirst({
       where: { id, deletedAt: null },
       select: {
         id: true,
@@ -120,7 +120,7 @@ export async function PUT(
     const body = await request.json();
 
     // Verify user exists and is not soft-deleted
-    const existing = await db.user.findUnique({
+    const existing = await db.user.findFirst({
       where: { id, deletedAt: null },
     });
 
@@ -254,7 +254,7 @@ export async function DELETE(
   try {
     const { id } = await context.params;
 
-    const existing = await db.user.findUnique({
+    const existing = await db.user.findFirst({
       where: { id, deletedAt: null },
     });
 

@@ -62,7 +62,7 @@ import {
   MOCK_NOTIFICATIONS,
   MOCK_USERS,
 } from '@/lib/constants';
-import { formatPercentage, formatNumber, formatDate, getRiskLevel } from '@/lib/utils';
+import { formatPercentage, formatNumber, formatDate, getRiskLevel, formatRiskScore, getRiskScoreBg, getInitials } from '@/lib/utils';
 
 // ---------------------------------------------------------------------------
 // Color palette
@@ -79,41 +79,10 @@ const CHART_COLORS = {
 const RADIAL_COLORS = ['#10b981', '#06b6d4', '#f59e0b', '#ef4444'];
 
 // ---------------------------------------------------------------------------
-// Helpers
+// Helpers — use shared utils for risk & initials
 // ---------------------------------------------------------------------------
-function getRiskColor(score: number): string {
-  const level = getRiskLevel(score);
-  switch (level) {
-    case 'critical':
-      return 'text-red-400';
-    case 'high':
-      return 'text-orange-400';
-    case 'medium':
-      return 'text-yellow-400';
-    case 'low':
-      return 'text-green-400';
-  }
-}
-
 function getRiskBadgeClasses(score: number): string {
-  const level = getRiskLevel(score);
-  switch (level) {
-    case 'critical':
-      return 'bg-red-500/20 text-red-400 border-red-500/30';
-    case 'high':
-      return 'bg-orange-500/20 text-orange-400 border-orange-500/30';
-    case 'medium':
-      return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
-    case 'low':
-      return 'bg-green-500/20 text-green-400 border-green-500/30';
-  }
-}
-
-function getInitials(name?: string | null): string {
-  if (!name) return '??';
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
-  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+  return getRiskScoreBg(score);
 }
 
 // ---------------------------------------------------------------------------

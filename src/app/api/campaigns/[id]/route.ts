@@ -16,7 +16,7 @@ export async function GET(
   try {
     const { id } = await context.params;
 
-    const campaign = await db.campaign.findUnique({
+    const campaign = await db.campaign.findFirst({
       where: { id, deletedAt: null },
       include: {
         organization: {
@@ -94,7 +94,7 @@ export async function PUT(
     const body = await request.json();
 
     // Verify campaign exists and is not soft-deleted
-    const existing = await db.campaign.findUnique({
+    const existing = await db.campaign.findFirst({
       where: { id, deletedAt: null },
     });
 
@@ -215,7 +215,7 @@ export async function DELETE(
   try {
     const { id } = await context.params;
 
-    const existing = await db.campaign.findUnique({
+    const existing = await db.campaign.findFirst({
       where: { id, deletedAt: null },
     });
 
