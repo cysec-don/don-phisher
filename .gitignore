@@ -30,25 +30,62 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files (keep .env.example, ignore the rest)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # vercel
 .vercel
 
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-local-*
-.claude
-.z-ai-config
+
+# logs
 *.log
 dev.log
 dev.out.log
-test
+server.log
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# AI / internal tools
+.claude
+.z-ai-config
+local-*
 prompt
 
-server.log
-# Skills directory
+# Skills directory (internal)
 /skills/
+
+# Agent context (internal)
+/agent-ctx/
+
+# Download directory (generated files)
+/download/
+
+# Database files (generated)
+/db/*.db
+/db/*.db-journal
+
+# Upload directory (user uploads)
+/upload/
+
+# Worklog (development)
+worklog.md
+
+# Examples (development only)
+/examples/
+
+# Mini services (development only)
+/mini-services/
+
+# Z scripts (internal)
+/.zscripts/
