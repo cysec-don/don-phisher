@@ -38,6 +38,7 @@ model Organization {
   auditLogs   AuditLog[]
   complianceEvents ComplianceEvent[]
   reports     Report[]
+  aiProviders AIProvider[]
 
   @@index([slug])
   @@index([status])
@@ -479,6 +480,39 @@ model Report {
   organization   Organization @relation(fields: [organizationId], references: [id])
 
   @@index([type])
+  @@index([organizationId])
+  @@index([status])
+}
+
+// ============================================
+// AI PROVIDER CONFIGURATION
+// ============================================
+
+model AIProvider {
+  id              String   @id @default(cuid())
+  providerType    String   // openai, anthropic, google_gemini, ollama, lm_studio, mistral, cohere, huggingface, azure_openai, aws_bedrock, groq, together_ai, anyscale, deepseek, perplexity, ai21, fireworks, replicate, localai, vllm, z_ai
+  name            String
+  description     String?
+  status          String   @default("inactive") // active, inactive, error, configuring
+  deployment      String   @default("cloud") // cloud, local, hybrid
+  apiKey          String?  // Encrypted in production
+  apiEndpoint     String?  // Override default endpoint
+  selectedModelId String?  // Currently selected model
+  assignedUseCases String? // JSON array of AIUseCase strings
+  priority        Int      @default(0) // Lower = higher priority
+  rateLimit       Int      @default(60) // Requests per minute
+  parallelEnabled Boolean  @default(false) // Enable for multi-model execution
+  tokensUsed      Int      @default(0)
+  avgLatencyMs    Int      @default(0)
+  lastHealthCheck DateTime?
+  lastError       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([providerType])
   @@index([organizationId])
   @@index([status])
 }

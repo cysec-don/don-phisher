@@ -16,7 +16,10 @@ import type {
   Integration,
   Report,
   IRScenario,
+  AIProviderConfig,
+  AIUseCase,
 } from '@/lib/types';
+import { getDefaultModelForProvider } from '@/lib/ai-providers';
 
 interface AppState {
   // Navigation
@@ -76,6 +79,14 @@ interface AppState {
   irScenarios: IRScenario[];
   setIRScenarios: (scenarios: IRScenario[]) => void;
 
+  // AI Provider Management
+  aiProviders: AIProviderConfig[];
+  setAIProviders: (providers: AIProviderConfig[]) => void;
+  addAIProvider: (provider: AIProviderConfig) => void;
+  updateAIProvider: (id: string, updates: Partial<AIProviderConfig>) => void;
+  removeAIProvider: (id: string) => void;
+  setActiveProviderForUseCase: (useCase: AIUseCase, providerId: string) => void;
+
   // Dialog states
   createCampaignOpen: boolean;
   setCreateCampaignOpen: (open: boolean) => void;
@@ -83,6 +94,8 @@ interface AppState {
   setCreateUserOpen: (open: boolean) => void;
   createTemplateOpen: boolean;
   setCreateTemplateOpen: (open: boolean) => void;
+  configureAIOpen: boolean;
+  setConfigureAIOpen: (open: boolean) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -167,6 +180,25 @@ export const useAppStore = create<AppState>((set) => ({
   irScenarios: [],
   setIRScenarios: (scenarios) => set({ irScenarios: scenarios }),
 
+  // AI Provider Management
+  aiProviders: [],
+  setAIProviders: (providers) => set({ aiProviders: providers }),
+  addAIProvider: (provider) => set((state) => ({ aiProviders: [...state.aiProviders, provider] })),
+  updateAIProvider: (id, updates) => set((state) => ({
+    aiProviders: state.aiProviders.map((p) => p.id === id ? { ...p, ...updates, updatedAt: new Date().toISOString() } : p),
+  })),
+  removeAIProvider: (id) => set((state) => ({
+    aiProviders: state.aiProviders.filter((p) => p.id !== id),
+  })),
+  setActiveProviderForUseCase: (useCase, providerId) => set((state) => ({
+    aiProviders: state.aiProviders.map((p) => ({
+      ...p,
+      assignedUseCases: p.id === providerId
+        ? [...new Set([...p.assignedUseCases, useCase])]
+        : p.assignedUseCases.filter((uc) => uc !== useCase),
+    })),
+  })),
+
   // Dialog states
   createCampaignOpen: false,
   setCreateCampaignOpen: (open) => set({ createCampaignOpen: open }),
@@ -174,4 +206,6 @@ export const useAppStore = create<AppState>((set) => ({
   setCreateUserOpen: (open) => set({ createUserOpen: open }),
   createTemplateOpen: false,
   setCreateTemplateOpen: (open) => set({ createTemplateOpen: open }),
+  configureAIOpen: false,
+  setConfigureAIOpen: (open) => set({ configureAIOpen: open }),
 }));

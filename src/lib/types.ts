@@ -273,3 +273,134 @@ export interface IRScenario {
   completionRate?: number;
   createdAt: string;
 }
+
+// =============================================================================
+// AI Provider System — Democratized Multi-LLM Integration
+// =============================================================================
+
+/**
+ * All supported AI provider types.
+ * Users can configure and activate any combination of these providers.
+ * Multiple providers can be active simultaneously for ensemble/parallel execution.
+ */
+export type AIProviderType =
+  | 'openai'
+  | 'anthropic'
+  | 'google_gemini'
+  | 'ollama'
+  | 'lm_studio'
+  | 'mistral'
+  | 'cohere'
+  | 'huggingface'
+  | 'azure_openai'
+  | 'aws_bedrock'
+  | 'groq'
+  | 'together_ai'
+  | 'anyscale'
+  | 'deepseek'
+  | 'perplexity'
+  | 'ai21'
+  | 'fireworks'
+  | 'replicate'
+  | 'localai'
+  | 'vllm'
+  | 'z_ai';
+
+/** Whether the provider runs locally or requires cloud API access. */
+export type AIProviderDeployment = 'cloud' | 'local' | 'hybrid';
+
+/** Status of an AI provider connection. */
+export type AIProviderStatus = 'active' | 'inactive' | 'error' | 'configuring';
+
+/** A single model offered by a provider. */
+export interface AIModel {
+  id: string;
+  name: string;
+  providerId: AIProviderType;
+  description?: string;
+  contextWindow?: number;
+  maxTokens?: number;
+  capabilities: AIModelCapability[];
+  isDefault?: boolean;
+}
+
+/** What a model can do — used for routing requests to the right model. */
+export type AIModelCapability =
+  | 'chat'
+  | 'completion'
+  | 'embedding'
+  | 'vision'
+  | 'function_calling'
+  | 'json_mode'
+  | 'streaming';
+
+/** Use-case tags for AI tasks within Don Phisher. */
+export type AIUseCase =
+  | 'content_generation'
+  | 'phishing_analysis'
+  | 'risk_scoring'
+  | 'adaptive_training'
+  | 'recommendations'
+  | 'anomaly_detection'
+  | 'compliance_analysis'
+  | 'report_generation'
+  | 'template_optimization'
+  | 'general';
+
+/** Configuration for a single AI provider instance. */
+export interface AIProviderConfig {
+  id: string;
+  providerType: AIProviderType;
+  name: string;
+  description?: string;
+  status: AIProviderStatus;
+  deployment: AIProviderDeployment;
+  apiKey?: string;
+  apiEndpoint?: string;
+  models: AIModel[];
+  selectedModelId?: string;
+  /** Which Don Phisher use-cases this provider is assigned to. */
+  assignedUseCases: AIUseCase[];
+  /** Priority among providers for the same use-case (lower = higher priority). */
+  priority: number;
+  /** Rate limit: max requests per minute. */
+  rateLimit: number;
+  /** Current usage this minute. */
+  currentUsage: number;
+  /** Average response latency in ms. */
+  avgLatencyMs: number;
+  /** Total tokens used in current billing period. */
+  tokensUsed: number;
+  /** Whether this provider is enabled for parallel multi-model execution. */
+  parallelEnabled: boolean;
+  /** Health check timestamp. */
+  lastHealthCheck?: string;
+  lastError?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Result from a single provider in a multi-model request. */
+export interface AIProviderResponse {
+  providerId: string;
+  providerType: AIProviderType;
+  modelId: string;
+  content: string;
+  tokensUsed: number;
+  latencyMs: number;
+  success: boolean;
+  error?: string;
+}
+
+/** Aggregated result when multiple providers execute in parallel. */
+export interface AIMultiModelResult {
+  id: string;
+  prompt: string;
+  useCase: AIUseCase;
+  responses: AIProviderResponse[];
+  /** The selected/consensus response (best result from ensemble). */
+  selectedResponse?: string;
+  totalTokensUsed: number;
+  totalLatencyMs: number;
+  timestamp: string;
+}
